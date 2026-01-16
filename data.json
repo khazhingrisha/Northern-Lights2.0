@@ -1,0 +1,154 @@
+{
+  "bookings": [
+    {
+      "roomId": 3,
+      "guestName": "Орешкин Арнольд Петрович",
+      "guestEmail": "oreh456@mail.ru",
+      "guestPhone": "+7 (950)9379992",
+      "checkin": "2026-01-26",
+      "checkout": "2026-02-01",
+      "adults": 1,
+      "children": 0,
+      "totalPrice": 75000,
+      "paymentMethod": "cash",
+      "specialRequests": "",
+      "breakfast": true,
+      "checkinTime": "14:00",
+      "checkoutTime": "10:00",
+      "userId": 2,
+      "id": 1768568924009,
+      "createdAt": "2026-01-16T13:08:44.009Z",
+      "status": "confirmed"
+    },
+    {
+      "roomId": 4,
+      "guestName": "Арнольд Шварценнеггер",
+      "guestEmail": "arnold@terminator.com",
+      "guestPhone": "+7 (999) 777-77-77",
+      "checkin": "2026-01-26",
+      "checkout": "2026-02-01",
+      "adults": 2,
+      "children": 0,
+      "totalPrice": 153000,
+      "paymentMethod": "cash",
+      "specialRequests": "",
+      "breakfast": true,
+      "checkinTime": "14:00",
+      "checkoutTime": "10:00",
+      "userId": 1768569371112,
+      "id": 1768569518928,
+      "createdAt": "2026-01-16T13:18:38.928Z",
+      "status": "confirmed"
+    }
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "name": {
+        "ru": "Стандарт",
+        "en": "Standard"
+      },
+      "type": "standard",
+      "price": 4500,
+      "capacity": 2,
+      "area": "25 м²",
+      "available": true,
+      "rating": 4.2,
+      "features": [
+        "Wi-Fi",
+        "Кондиционер",
+        "Телевизор",
+        "Сейф"
+      ]
+    },
+    {
+      "id": 2,
+      "name": {
+        "ru": "Джуниор Сюит",
+        "en": "Junior Suite"
+      },
+      "type": "junior",
+      "price": 7500,
+      "capacity": 3,
+      "area": "40 м²",
+      "available": true,
+      "rating": 4.7,
+      "features": [
+        "Wi-Fi",
+        "Кондиционер",
+        "Джакузи",
+        "Кофемашина"
+      ]
+    },
+    {
+      "id": 3,
+      "name": {
+        "ru": "Люкс",
+        "en": "Luxury"
+      },
+      "type": "luxe",
+      "price": 12000,
+      "capacity": 4,
+      "area": "65 м²",
+      "available": true,
+      "rating": 4.9,
+      "features": [
+        "Wi-Fi",
+        "Джакузи",
+        "Гостиная",
+        "Вид на город"
+      ]
+    },
+    {
+      "id": 4,
+      "name": {
+        "ru": "Пентхаус",
+        "en": "Penthouse"
+      },
+      "type": "penthouse",
+      "price": 25000,
+      "capacity": 6,
+      "area": "120 м²",
+      "available": true,
+      "rating": 5,
+      "features": [
+        "Терраса",
+        "Камин",
+        "Сауна",
+        "Домашний кинотеатр"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "fullName": "Администратор",
+      "email": "admin@hotel.com",
+      "password": "Admin123!",
+      "phone": "+7 (999) 000-00-00",
+      "role": "admin",
+      "isActive": true,
+      "createdAt": "2024-01-01"
+    },
+    {
+      "id": 2,
+      "fullName": "Иванов Иван Иванович",
+      "email": "user@mail.ru",
+      "password": "User123!",
+      "phone": "+7 (999) 123-45-67",
+      "role": "user",
+      "isActive": true,
+      "createdAt": "2024-01-15"
+    },
+    {
+      "id": 1768569371112,
+      "fullName": "Арнольд Шварценнеггер",
+      "email": "arnold@terminator.com",
+      "password": "+7 (999) 777-77-77",
+      "phone": "+7 (999) 777-77-77",
+      "role": "user",
+      "isActive": true,
+      "createdAt": "2026-01-16"
+    }
+  ]
+}

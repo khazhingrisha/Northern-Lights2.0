@@ -1,0 +1,1023 @@
+/* Сброс стилей */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --admin-blue: #1a2980;
+    --admin-teal: #26d0ce;
+    --admin-purple: #8A2BE2;
+    --admin-green: #2af598;
+    --admin-dark: #0f3460;
+    --admin-light: #e0f7fa;
+    --admin-gray: #f5f7fa;
+    --admin-gold: #FFD700;
+    --admin-silver: #C0C0C0;
+    --admin-success: #28a745;
+    --admin-warning: #ffc107;
+    --admin-danger: #dc3545;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background: var(--admin-gray);
+    min-height: 100vh;
+}
+
+/* Модальное окно входа */
+.login-modal {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--admin-dark) 0%, var(--admin-blue) 100%);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-content {
+    background: white;
+    padding: 50px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    animation: modalAppear 0.4s ease-out;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-60px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.login-header {
+    margin-bottom: 30px;
+}
+
+.login-header h2 {
+    color: var(--admin-blue);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.login-header p {
+    color: #666;
+    font-size: 16px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--admin-blue);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--admin-teal);
+    box-shadow: 0 0 0 4px rgba(38, 208, 206, 0.2);
+}
+
+.login-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--admin-blue) 0%, var(--admin-teal) 100%);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s;
+    margin-top: 20px;
+}
+
+.login-btn:hover {
+    background: linear-gradient(135deg, var(--admin-dark) 0%, var(--admin-blue) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(26, 41, 128, 0.3);
+}
+
+.login-error {
+    background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 14px;
+    display: none;
+}
+
+.login-info {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid var(--admin-teal);
+    font-size: 14px;
+    text-align: left;
+}
+
+.login-info p {
+    margin-bottom: 8px;
+    color: #666;
+}
+
+.login-info strong {
+    color: var(--admin-blue);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.login-info code {
+    background: #e9ecef;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: #e74c3c;
+}
+
+/* Основной интерфейс админ-панели */
+.admin-wrapper {
+    display: none;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 280px;
+    background: linear-gradient(135deg, var(--admin-dark) 0%, var(--admin-blue) 100%);
+    color: white;
+    padding: 30px 20px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.logo {
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.logo h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo p {
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.user-welcome {
+    font-size: 14px;
+    color: rgba(255,255,255,0.9);
+}
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 40px;
+}
+
+.admin-menu a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s;
+}
+
+.admin-menu a:hover {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.admin-menu a.active {
+    background: linear-gradient(135deg, var(--admin-teal) 0%, rgba(38, 208, 206, 0.3) 100%);
+    color: white;
+}
+
+.user-info {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.user-info p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.9);
+}
+
+.logout-btn {
+    width: 100%;
+    background: rgba(255, 0, 0, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-weight: 600;
+    transition: all 0.3s;
+    margin-top: 15px;
+}
+
+.logout-btn:hover {
+    background: rgba(255, 0, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.admin-main {
+    margin-left: 280px;
+    padding: 40px;
+    min-height: 100vh;
+}
+
+.dashboard h1 {
+    color: var(--admin-blue);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 32px;
+}
+
+.quick-actions {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.quick-actions h3 {
+    color: var(--admin-blue);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quick-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.quick-btn {
+    background: white;
+    border: 2px solid #e0e0e0;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+.quick-btn:hover {
+    border-color: var(--admin-teal);
+    background: #f0f7fa;
+    transform: translateY(-2px);
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    margin-bottom: 50px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    border: 1px solid #eaeaea;
+    transition: all 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+}
+
+.stat-icon.total-bookings {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-icon.total-revenue {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-icon.occupancy {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-icon.users-count {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.stat-info h3 {
+    font-size: 28px;
+    color: var(--admin-dark);
+    margin-bottom: 5px;
+}
+
+.stat-info p {
+    color: #666;
+    font-size: 14px;
+}
+
+.dashboard-section {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    border: 1px solid #eaeaea;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.section-header h1, .section-header h2 {
+    color: var(--admin-blue);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+.admin-table thead {
+    background: #f8f9fa;
+}
+
+.admin-table th {
+    padding: 15px;
+    text-align: left;
+    color: var(--admin-blue);
+    font-weight: 600;
+    border-bottom: 2px solid #e0e0e0;
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e0e0e0;
+    color: #666;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.rooms-status {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.room-status-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--admin-teal);
+}
+
+.room-status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.room-status-header h3 {
+    color: var(--admin-blue);
+    font-size: 18px;
+}
+
+.room-status-info {
+    color: #666;
+    font-size: 14px;
+}
+
+.room-status-info p {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Бейджи статусов */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status-completed {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.available {
+    background: #d4edda;
+    color: #155724;
+}
+
+.occupied {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Панель управления */
+.controls {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    max-width: 400px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--admin-teal);
+}
+
+.search-box button {
+    background: var(--admin-blue);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.search-box button:hover {
+    background: var(--admin-dark);
+}
+
+/* Стили для страниц админки */
+.bookings, .rooms-admin, .users, .reports {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Карточки номеров в админке */
+.admin-rooms-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+    gap: 25px; 
+    margin: 30px 0; 
+}
+
+.admin-room-card { 
+    background: white; 
+    border-radius: 15px; 
+    padding: 25px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+    border: 1px solid #eaeaea; 
+    transition: all 0.3s;
+}
+
+.admin-room-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+}
+
+.room-card-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 20px; 
+    padding-bottom: 15px; 
+    border-bottom: 2px solid #f0f0f0; 
+}
+
+.room-card-header h3 {
+    color: var(--admin-blue);
+    font-size: 20px;
+    margin: 0;
+}
+
+.room-actions { 
+    display: flex; 
+    gap: 10px; 
+}
+
+.room-details p {
+    margin-bottom: 10px;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+}
+
+.room-details strong {
+    color: #333;
+}
+
+.room-features-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.feature-badge {
+    background: #e0f7fa;
+    color: var(--admin-teal);
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.room-stats {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.room-stats p {
+    margin-bottom: 8px;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+}
+
+.room-stats strong {
+    color: #333;
+}
+
+/* Кнопки действий */
+.action-btn { 
+    padding: 8px 15px; 
+    border: none; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    font-weight: 600; 
+    transition: all 0.3s; 
+    font-size: 14px;
+}
+
+.edit-btn { 
+    background: #3498db; 
+    color: white; 
+}
+
+.edit-btn:hover { 
+    background: #2980b9; 
+    transform: translateY(-2px); 
+}
+
+.delete-btn { 
+    background: #e74c3c; 
+    color: white; 
+}
+
+.delete-btn:hover { 
+    background: #c0392b; 
+    transform: translateY(-2px); 
+}
+
+/* Основные кнопки */
+.export-btn, .add-room-btn { 
+    background: linear-gradient(135deg, var(--admin-blue) 0%, var(--admin-teal) 100%); 
+    color: white; 
+    border: none; 
+    padding: 12px 25px; 
+    border-radius: 10px; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    font-weight: 600; 
+    transition: all 0.3s; 
+    font-size: 14px;
+}
+
+.export-btn:hover, .add-room-btn:hover { 
+    background: linear-gradient(135deg, var(--admin-dark) 0%, var(--admin-blue) 100%); 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 20px rgba(26, 41, 128, 0.3); 
+}
+
+.add-room-btn {
+    margin: 20px 0;
+}
+
+/* Отчеты */
+.reports-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); 
+    gap: 30px; 
+    margin: 30px 0; 
+}
+
+.report-card { 
+    background: white; 
+    padding: 25px; 
+    border-radius: 15px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+    border: 1px solid #eaeaea;
+}
+
+.report-card-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 20px; 
+    padding-bottom: 15px; 
+    border-bottom: 2px solid #f0f0f0; 
+}
+
+.report-card-header h3 {
+    color: var(--admin-blue);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chart-placeholder {
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border-radius: 10px;
+    color: #666;
+}
+
+/* Системные сообщения */
+.admin-message { 
+    position: fixed; 
+    top: 20px; 
+    right: 20px; 
+    padding: 15px 25px; 
+    border-radius: 10px; 
+    color: white; 
+    font-weight: 500; 
+    z-index: 10000; 
+    display: none; 
+    animation: slideInRight 0.3s ease-out; 
+    max-width: 400px; 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+}
+
+.admin-message.success { 
+    background: linear-gradient(135deg, #2af598 0%, #1cd8d2 100%); 
+}
+
+.admin-message.error { 
+    background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); 
+}
+
+.admin-message.info { 
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); 
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Модальные окна */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+}
+
+.close {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.3s;
+}
+
+.close:hover {
+    color: var(--admin-teal);
+}
+
+.modal-icon {
+    font-size: 70px;
+    margin-bottom: 25px;
+}
+
+.modal-icon.success {
+    color: var(--admin-success);
+}
+
+.modal-icon.warning {
+    color: var(--admin-warning);
+}
+
+.modal-icon.error {
+    color: var(--admin-danger);
+}
+
+.modal h3 {
+    color: var(--admin-blue);
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.modal p {
+    color: #666;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+}
+
+.btn-cancel-no, .btn-cancel-yes {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+    min-width: 120px;
+}
+
+.btn-cancel-no {
+    background: #95a5a6;
+    color: white;
+}
+
+.btn-cancel-no:hover {
+    background: #7f8c8d;
+}
+
+.btn-cancel-yes {
+    background: var(--admin-danger);
+    color: white;
+}
+
+.btn-cancel-yes:hover {
+    background: #c0392b;
+}
+
+/* Адаптивность */
+@media (max-width: 1200px) {
+    .admin-rooms-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .sidebar {
+        width: 250px;
+    }
+    
+    .admin-main {
+        margin-left: 250px;
+    }
+    
+    .reports-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        position: relative;
+        height: auto;
+        padding: 20px;
+    }
+    
+    .admin-main {
+        margin-left: 0;
+        padding: 20px;
+    }
+    
+    .stats-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-rooms-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-box {
+        max-width: 100%;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .section-header h1, .section-header h2 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-content {
+        padding: 30px 20px;
+    }
+    
+    .admin-main {
+        padding: 15px;
+    }
+    
+    .dashboard h1 {
+        font-size: 24px;
+    }
+    
+    .quick-buttons {
+        flex-direction: column;
+    }
+    
+    .modal-content {
+        padding: 20px;
+        margin: 10px;
+    }
+    
+    .modal-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .btn-cancel-no, .btn-cancel-yes {
+        width: 100%;
+    }
+}

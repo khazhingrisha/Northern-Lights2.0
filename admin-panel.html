@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Отель Северное Сияние</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Дополнительные стили */
+        .admin-main section { display: none; }
+        .admin-main section.active { display: block; }
+        .admin-menu a.active { background: rgba(255,255,255,0.1); color: white; }
+        
+        /* Стили для таблиц в админке */
+        .admin-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .admin-table th { background: var(--admin-dark); color: white; padding: 15px; text-align: left; }
+        .admin-table td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        .admin-table tr:hover { background: #f5f5f5; }
+        
+        /* Карточки номеров в админке */
+        .admin-rooms-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+            gap: 25px; 
+            margin: 30px 0; 
+        }
+        .admin-room-card { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            border: 1px solid #eaeaea; 
+        }
+        .room-card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+            padding-bottom: 15px; 
+            border-bottom: 2px solid #f0f0f0; 
+        }
+        .room-actions { display: flex; gap: 10px; }
+        
+        /* Кнопки действий */
+        .action-btn { 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-weight: 600; 
+            transition: all 0.3s; 
+        }
+        .edit-btn { background: #3498db; color: white; }
+        .delete-btn { background: #e74c3c; color: white; }
+        .action-btn:hover { transform: translateY(-2px); }
+        
+        /* Панель управления */
+        .controls { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 15px; 
+            margin: 20px 0; 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            flex-wrap: wrap; 
+        }
+        .search-box { 
+            display: flex; 
+            gap: 10px; 
+            flex: 1; 
+            max-width: 400px; 
+        }
+        .search-box input { 
+            flex: 1; 
+            padding: 12px; 
+            border: 2px solid #e0e0e0; 
+            border-radius: 8px; 
+        }
+        .search-box button { 
+            background: var(--admin-blue); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+        }
+        
+        /* Отчеты */
+        .reports-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); 
+            gap: 30px; 
+            margin: 30px 0; 
+        }
+        .report-card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+        }
+        .report-card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+        }
+        
+        /* Бейджи статусов */
+        .status-badge { 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            display: inline-block; 
+        }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        
+        /* Системные сообщения */
+        .admin-message { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            padding: 15px 25px; 
+            border-radius: 10px; 
+            color: white; 
+            font-weight: 500; 
+            z-index: 10000; 
+            display: none; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+        }
+        .admin-message.success { background: linear-gradient(135deg, #2af598 0%, #1cd8d2 100%); }
+        .admin-message.error { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); }
+        .admin-message.info { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); }
+        
+        /* Основные кнопки */
+        .export-btn, .add-room-btn { 
+            background: linear-gradient(135deg, var(--admin-blue) 0%, var(--admin-teal) 100%); 
+            color: white; 
+            border: none; 
+            padding: 12px 25px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            font-weight: 600; 
+            transition: all 0.3s; 
+        }
+        .export-btn:hover, .add-room-btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(26, 41, 128, 0.3); 
+        }
+        
+        /* Быстрые действия */
+        .quick-actions { margin: 30px 0; }
+        .quick-buttons { 
+            display: flex; 
+            gap: 15px; 
+            margin-top: 15px; 
+            flex-wrap: wrap; 
+        }
+        .quick-btn { 
+            background: white; 
+            border: 2px solid #e0e0e0; 
+            padding: 12px 20px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            transition: all 0.3s; 
+        }
+        .quick-btn:hover { 
+            border-color: var(--admin-teal); 
+            background: #f0f7fa; 
+        }
+    </style>
+</head>
+<body>
+    <!-- Форма авторизации -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-content">
+            <div class="login-header">
+                <h2><i class="fas fa-lock"></i> Вход в админ-панель</h2>
+                <p>Отель "Северное Сияние"</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="username" placeholder="admin@hotel.com" required value="admin@hotel.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-key"></i> Пароль</label>
+                    <input type="password" id="password" placeholder="••••••••" required value="Admin123!">
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                
+                <div class="login-error" id="loginError" style="display: none;">
+                    Неверный email или пароль
+                </div>
+                
+                <div class="login-info">
+                    <p><strong>Демо-доступ:</strong></p>
+                    <p>Email: <code>admin@hotel.com</code></p>
+                    <p>Пароль: <code>Admin123!</code></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс админ-панели -->
+    <div class="admin-wrapper" id="adminWrapper">
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-cog"></i> Админ-панель</h2>
+                <p>Отель "Северное Сияние"</p>
+                <p class="user-welcome">Вы вошли как: <strong id="adminName">Администратор</strong></p>
+            </div>
+            
+            <nav class="admin-menu">
+                <a href="#dashboard" class="active">
+                    <i class="fas fa-tachometer-alt"></i> Дашборд
+                </a>
+                <a href="#bookings">
+                    <i class="fas fa-calendar-alt"></i> Бронирования
+                </a>
+                <a href="#rooms">
+                    <i class="fas fa-bed"></i> Номера
+                </a>
+                <a href="#users">
+                    <i class="fas fa-users"></i> Пользователи
+                </a>
+                <a href="#reports">
+                    <i class="fas fa-chart-bar"></i> Отчеты
+                </a>
+                <a href="index.html">
+                    <i class="fas fa-home"></i> На сайт
+                </a>
+            </nav>
+            
+            <div class="user-info">
+                <p><i class="fas fa-user-shield"></i> Администратор: <strong id="adminFullName">Администратор</strong></p>
+                <p><i class="fas fa-clock"></i> Последний вход: <span id="lastLogin">Сегодня</span></p>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Основной контент -->
+        <main class="admin-main">
+            <!-- Дашборд -->
+            <section id="dashboard" class="dashboard active">
+                <h1><i class="fas fa-tachometer-alt"></i> Дашборд отеля "Северное Сияние"</h1>
+                
+                <div class="quick-actions">
+                    <h3><i class="fas fa-rocket"></i> Быстрые действия</h3>
+                    <div class="quick-buttons">
+                        <button class="quick-btn" id="generateDemoBtn">
+                            <i class="fas fa-magic"></i> Сгенерировать демо-данные
+                        </button>
+                        <button class="quick-btn" id="exportAllBtn">
+                            <i class="fas fa-file-export"></i> Экспорт всех данных
+                        </button>
+                        <button class="quick-btn" id="clearDataBtn">
+                            <i class="fas fa-trash"></i> Очистить демо-данные
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon total-bookings">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalBookingsCount">0</h3>
+                            <p>Всего бронирований</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon total-revenue">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalRevenue">0 руб.</h3>
+                            <p>Общая выручка</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon occupancy">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="occupancyRate">0%</h3>
+                            <p>Заполняемость</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon users-count">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalUsers">0</h3>
+                            <p>Пользователи</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-clock"></i> Последние бронирования</h2>
+                        <button class="export-btn" onclick="exportRecentBookings()">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Гость</th>
+                                    <th>Номер</th>
+                                    <th>Даты</th>
+                                    <th>Взрослые/Дети</th>
+                                    <th>Сумма</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentBookings">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                                        <i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                                        Нет данных для отображения
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-bed"></i> Статус номеров</h2>
+                        <button class="export-btn" onclick="exportRoomsStatus()">
+                            <i class="fas fa-file-export"></i> Экспорт
+                        </button>
+                    </div>
+                    <div class="rooms-status" id="roomsStatus">
+                        <div class="room-status-card">
+                            <div class="room-status-header">
+                                <h3>Стандарт</h3>
+                                <span class="status-badge available">Доступен</span>
+                            </div>
+                            <div class="room-status-info">
+                                <p><i class="fas fa-ruble-sign"></i> 4,500 руб./ночь</p>
+                                <p><i class="fas fa-users"></i> До 2 гостей</p>
+                                <p>Бронирований сегодня: 0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Бронирования -->
+            <section id="bookings" class="bookings">
+                <div class="section-header">
+                    <h1><i class="fas fa-calendar-alt"></i> Управление бронированиями</h1>
+                    <div class="export-options">
+                        <button class="export-btn" id="exportBookingsBtn">
+                            <i class="fas fa-file-export"></i> Экспорт в Excel
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <div class="search-box">
+                        <input type="text" id="searchBooking" placeholder="Поиск по ID, имени или email">
+                        <button id="searchBookingsBtn"><i class="fas fa-search"></i> Поиск</button>
+                    </div>
+                    <div>
+                        <select id="filterStatus" style="padding: 12px; border-radius: 8px; border: 2px solid #e0e0e0;">
+                            <option value="all">Все статусы</option>
+                            <option value="confirmed">Подтверждено</option>
+                            <option value="pending">Ожидание</option>
+                            <option value="cancelled">Отменено</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="admin-table" id="bookingsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Гость</th>
+                                <th>Контакты</th>
+                                <th>Номер</th>
+                                <th>Даты</th>
+                                <th>Взрослые/Дети</th>
+                                <th>Сумма</th>
+                                <th>Оплата</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allBookings">
+                            <!-- Заполняется через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Номера -->
+            <section id="rooms" class="rooms-admin">
+                <div class="section-header">
+                    <h1><i class="fas fa-bed"></i> Управление номерами</h1>
+                    <button class="export-btn" id="exportRoomsBtn">
+                        <i class="fas fa-file-export"></i> Экспорт номеров
+                    </button>
+                </div>
+                
+                <button class="add-room-btn" id="addRoomBtn">
+                    <i class="fas fa-plus"></i> Добавить номер
+                </button>
+                
+                <div class="admin-rooms-grid" id="adminRoomsGrid">
+                    <!-- Заполняется через JS -->
+                </div>
+            </section>
+            
+            <!-- Пользователи -->
+            <section id="users" class="users">
+                <div class="section-header">
+                    <h1><i class="fas fa-users"></i> Управление пользователями</h1>
+                    <button class="export-btn" id="exportUsersBtn">
+                        <i class="fas fa-file-export"></i> Экспорт пользователей
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="admin-table" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Роль</th>
+                                <th>Статус</th>
+                                <th>Дата регистрации</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allUsers">
+                            <!-- Заполняется через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Отчеты -->
+            <section id="reports" class="reports">
+                <h1><i class="fas fa-chart-bar"></i> Финансовые отчеты</h1>
+                
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <div class="report-card-header">
+                            <h3><i class="fas fa-chart-line"></i> Выручка по месяцам</h3>
+                            <button class="export-btn" onclick="exportRevenueReport()">
+                                <i class="fas fa-download"></i> Скачать
+                            </button>
+                        </div>
+                        <div class="chart-placeholder" id="revenueChart">
+                            <p style="color: #666; font-style: italic; padding: 20px; text-align: center;">
+                                <i class="fas fa-chart-bar" style="font-size: 48px; color: #ddd; margin-bottom: 15px; display: block;"></i>
+                                Здесь будет график выручки за последние 6 месяцев
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="report-card">
+                        <div class="report-card-header">
+                            <h3><i class="fas fa-percentage"></i> Заполняемость номеров</h3>
+                            <button class="export-btn" onclick="exportOccupancyReport()">
+                                <i class="fas fa-download"></i> Скачать
+                            </button>
+                        </div>
+                        <div class="chart-placeholder" id="occupancyChart">
+                            <p style="color: #666; font-style: italic; padding: 20px; text-align: center;">
+                                <i class="fas fa-chart-pie" style="font-size: 48px; color: #ddd; margin-bottom: 15px; display: block;"></i>
+                                Здесь будет диаграмма заполняемости по типам номеров
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Системные сообщения -->
+    <div id="adminMessage" class="admin-message"></div>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div class="modal" id="confirmModal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="modal-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 id="confirmTitle">Подтверждение удаления</h3>
+            <p id="confirmMessage">Вы уверены, что хотите выполнить это действие?</p>
+            <div class="modal-buttons">
+                <button class="btn-cancel-no" onclick="closeModal()">Отмена</button>
+                <button class="btn-cancel-yes" id="confirmDeleteBtn">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // ПРОСТОЙ СКРИПТ ДЛЯ АДМИН-ПАНЕЛИ (ДЕМО-РЕЖИМ)
+        // ============================================
+        
+        // Демо-данные
+        let adminData = {
+            bookings: JSON.parse(localStorage.getItem('adminBookings')) || [],
+            rooms: JSON.parse(localStorage.getItem('adminRooms')) || [],
+            users: JSON.parse(localStorage.getItem('adminUsers')) || [],
+            stats: {
+                totalBookings: 0,
+                totalRevenue: 0,
+                occupancyRate: 0,
+                totalUsers: 0
+            }
+        };
+        
+        // Инициализация демо-данных если пусто
+        function initDemoData() {
+            if (adminData.rooms.length === 0) {
+                adminData.rooms = [
+                    {
+                        id: 1,
+                        name: { ru: "Стандарт", en: "Standard" },
+                        type: "standard",
+                        price: 4500,
+                        capacity: 2,
+                        area: "25 м²",
+                        available: true,
+                        rating: 4.2,
+                        features: ["Wi-Fi", "Кондиционер", "Телевизор", "Сейф"]
+                    },
+                    {
+                        id: 2,
+                        name: { ru: "Джуниор Сюит", en: "Junior Suite" },
+                        type: "junior",
+                        price: 7500,
+                        capacity: 3,
+                        area: "40 м²",
+                        available: true,
+                        rating: 4.7,
+                        features: ["Wi-Fi", "Кондиционер", "Джакузи", "Кофемашина"]
+                    },
+                    {
+                        id: 3,
+                        name: { ru: "Люкс", en: "Luxury" },
+                        type: "luxe",
+                        price: 12000,
+                        capacity: 4,
+                        area: "65 м²",
+                        available: true,
+                        rating: 4.9,
+                        features: ["Wi-Fi", "Джакузи", "Гостиная", "Вид на город"]
+                    },
+                    {
+                        id: 4,
+                        name: { ru: "Пентхаус", en: "Penthouse" },
+                        type: "penthouse",
+                        price: 25000,
+                        capacity: 6,
+                        area: "120 м²",
+                        available: true,
+                        rating: 5.0,
+                        features: ["Терраса", "Камин", "Сауна", "Домашний кинотеатр"]
+                    }
+                ];
+                saveData('rooms');
+            }
+            
+            if (adminData.users.length === 0) {
+                adminData.users = [
+                    {
+                        id: 1,
+                        fullName: "Администратор",
+                        email: "admin@hotel.com",
+                        phone: "+7 (999) 000-00-00",
+                        role: "admin",
+                        isActive: true,
+                        createdAt: "2024-01-01"
+                    },
+                    {
+                        id: 2,
+                        fullName: "Иванов Иван Иванович",
+                        email: "user@mail.ru",
+                        phone: "+7 (999) 123-45-67",
+                        role: "user",
+                        isActive: true,
+                        createdAt: "2024-01-15"
+                    },
+                    {
+                        id: 3,
+                        fullName: "Петрова Мария Сергеевна",
+                        email: "petrova@mail.ru",
+                        phone: "+7 (999) 987-65-43",
+                        role: "user",
+                        isActive: true,
+                        createdAt: "2024-02-10"
+                    }
+                ];
+                saveData('users');
+            }
+            
+            if (adminData.bookings.length === 0) {
+                // Бронирования будут добавляться из main сайта
+            }
+            
+            updateStats();
+        }
+        
+        // Сохранение данных
+        function saveData(type) {
+            switch(type) {
+                case 'bookings':
+                    localStorage.setItem('adminBookings', JSON.stringify(adminData.bookings));
+                    break;
+                case 'rooms':
+                    localStorage.setItem('adminRooms', JSON.stringify(adminData.rooms));
+                    break;
+                case 'users':
+                    localStorage.setItem('adminUsers', JSON.stringify(adminData.users));
+                    break;
+            }
+            updateStats();
+        }
+        
+        // Обновление статистики
+        function updateStats() {
+            // Считаем из главного сайта
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            adminData.stats.totalBookings = mainBookings.length;
+            adminData.stats.totalRevenue = mainBookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+            adminData.stats.totalUsers = adminData.users.length;
+            adminData.stats.occupancyRate = Math.min(100, Math.floor((mainBookings.length / 30) * 100)); // Примерный расчет
+            
+            // Обновляем отображение
+            document.getElementById('totalBookingsCount').textContent = adminData.stats.totalBookings;
+            document.getElementById('totalRevenue').textContent = adminData.stats.totalRevenue.toLocaleString() + ' руб.';
+            document.getElementById('occupancyRate').textContent = adminData.stats.occupancyRate + '%';
+            document.getElementById('totalUsers').textContent = adminData.stats.totalUsers;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Админ-панель загружена');
+            initDemoData();
+            
+            // Проверяем, если уже авторизован
+            const isLoggedIn = localStorage.getItem('adminLoggedIn');
+            if (isLoggedIn === 'true') {
+                showAdminPanel();
+            } else {
+                // Показать форму входа
+                document.getElementById('loginModal').style.display = 'flex';
+                document.getElementById('adminWrapper').style.display = 'none';
+            }
+            
+            // Обработчик формы входа
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if (email === 'admin@hotel.com' && password === 'Admin123!') {
+                    // Успешный вход
+                    localStorage.setItem('adminLoggedIn', 'true');
+                    showAdminPanel();
+                } else {
+                    // Ошибка входа
+                    document.getElementById('loginError').style.display = 'block';
+                }
+            });
+            
+            // Выход из системы
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('Выйти из админ-панели?')) {
+                    localStorage.removeItem('adminLoggedIn');
+                    document.getElementById('adminWrapper').style.display = 'none';
+                    document.getElementById('loginModal').style.display = 'flex';
+                }
+            });
+            
+            // Инициализация панели
+            if (isLoggedIn === 'true') {
+                initAdminPanel();
+            }
+        });
+        
+        function showAdminPanel() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('adminWrapper').style.display = 'flex';
+            document.getElementById('loginError').style.display = 'none';
+            initAdminPanel();
+        }
+        
+        function initAdminPanel() {
+            console.log('Инициализация админ-панели');
+            
+            // Настройка навигации
+            setupNavigation();
+            
+            // Загрузка данных для дашборда
+            loadDashboardData();
+            
+            // Настройка кнопок
+            setupButtons();
+            
+            // Загружаем бронирования из главного сайта
+            loadBookingsFromMainSite();
+        }
+        
+        function setupNavigation() {
+            const menuLinks = document.querySelectorAll('.admin-menu a');
+            
+            menuLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const href = this.getAttribute('href');
+                    
+                    // Переход на главный сайт
+                    if (href === 'index.html') {
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    
+                    // Смена активной ссылки
+                    menuLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Смена активного раздела
+                    const sections = document.querySelectorAll('.admin-main section');
+                    sections.forEach(s => s.classList.remove('active'));
+                    
+                    const sectionId = href.substring(1);
+                    const targetSection = document.getElementById(sectionId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                        
+                        // Загрузка данных для раздела
+                        loadSectionData(sectionId);
+                    }
+                });
+            });
+        }
+        
+        function loadDashboardData() {
+            updateStats();
+            displayRecentBookings();
+            displayRoomsStatus();
+        }
+        
+        function displayRecentBookings() {
+            const tbody = document.getElementById('recentBookings');
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            if (mainBookings.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                            <i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            Нет бронирований
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Берем последние 5 бронирований
+            const recent = mainBookings.slice(-5).reverse();
+            tbody.innerHTML = '';
+            
+            recent.forEach(booking => {
+                const room = adminData.rooms.find(r => r.id === booking.roomId) || { name: { ru: 'Неизвестно' } };
+                const statusText = getStatusText(booking.status);
+                const statusClass = getStatusClass(booking.status);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>BK${booking.id.toString().slice(-4)}</td>
+                    <td>${booking.guestName}</td>
+                    <td>${room.name.ru}</td>
+                    <td>${booking.checkin} - ${booking.checkout}</td>
+                    <td>${booking.adults || 2} / ${booking.children || 0}</td>
+                    <td>${(booking.totalPrice || 0).toLocaleString()} руб.</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function displayRoomsStatus() {
+            const container = document.getElementById('roomsStatus');
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            container.innerHTML = '';
+            
+            adminData.rooms.forEach(room => {
+                const bookingsForRoom = mainBookings.filter(b => b.roomId === room.id);
+                const today = new Date().toISOString().split('T')[0];
+                const bookingsToday = bookingsForRoom.filter(b => b.checkin === today).length;
+                
+                const card = document.createElement('div');
+                card.className = 'room-status-card';
+                card.innerHTML = `
+                    <div class="room-status-header">
+                        <h3>${room.name.ru}</h3>
+                        <span class="status-badge ${room.available ? 'available' : 'occupied'}">
+                            ${room.available ? 'Доступен' : 'Занят'}
+                        </span>
+                    </div>
+                    <div class="room-status-info">
+                        <p><i class="fas fa-ruble-sign"></i> ${room.price.toLocaleString()} руб./ночь</p>
+                        <p><i class="fas fa-users"></i> До ${room.capacity} гостей</p>
+                        <p><i class="fas fa-calendar-check"></i> Всего бронирований: ${bookingsForRoom.length}</p>
+                        <p><i class="fas fa-calendar-day"></i> Сегодня: ${bookingsToday}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function loadSectionData(sectionId) {
+            console.log('Загрузка данных для раздела:', sectionId);
+            
+            switch(sectionId) {
+                case 'bookings':
+                    loadBookingsData();
+                    break;
+                case 'rooms':
+                    loadRoomsData();
+                    break;
+                case 'users':
+                    loadUsersData();
+                    break;
+                case 'reports':
+                    loadReportsData();
+                    break;
+            }
+        }
+        
+        function loadBookingsFromMainSite() {
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            adminData.bookings = mainBookings;
+            saveData('bookings');
+        }
+        
+        function loadBookingsData() {
+            const tbody = document.getElementById('allBookings');
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            if (mainBookings.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 40px; color: #666;">
+                            <i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            Нет бронирований
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            mainBookings.forEach(booking => {
+                const room = adminData.rooms.find(r => r.id === booking.roomId) || { name: { ru: 'Неизвестно' } };
+                const statusText = getStatusText(booking.status);
+                const statusClass = getStatusClass(booking.status);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>BK${booking.id.toString().slice(-4)}</td>
+                    <td>${booking.guestName}</td>
+                    <td>${booking.guestEmail}<br>${booking.guestPhone || 'Не указан'}</td>
+                    <td>${room.name.ru}</td>
+                    <td>${booking.checkin} - ${booking.checkout}</td>
+                    <td>${booking.adults || 2} / ${booking.children || 0}</td>
+                    <td>${(booking.totalPrice || 0).toLocaleString()} руб.</td>
+                    <td>${getPaymentText(booking.paymentMethod)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteBooking(${booking.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function loadRoomsData() {
+            const grid = document.getElementById('adminRoomsGrid');
+            
+            grid.innerHTML = '';
+            
+            adminData.rooms.forEach(room => {
+                const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+                const bookingsForRoom = mainBookings.filter(b => b.roomId === room.id);
+                const revenue = bookingsForRoom.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+                
+                const card = document.createElement('div');
+                card.className = 'admin-room-card';
+                card.innerHTML = `
+                    <div class="room-card-header">
+                        <h3>${room.name.ru} (${room.name.en})</h3>
+                        <div class="room-actions">
+                            <button class="action-btn edit-btn" onclick="editRoom(${room.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="confirmDeleteRoom(${room.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="room-card-body">
+                        <div class="room-details">
+                            <p><strong>Тип:</strong> ${room.type === 'penthouse' ? 'Пентхаус' : 
+                                                    room.type === 'luxe' ? 'Люкс' : 
+                                                    room.type === 'junior' ? 'Джуниор Сюит' : 'Стандарт'}</p>
+                            <p><strong>Цена:</strong> ${room.price.toLocaleString()} руб./ночь</p>
+                            <p><strong>Площадь:</strong> ${room.area}</p>
+                            <p><strong>Вместимость:</strong> ${room.capacity} чел.</p>
+                            <p><strong>Статус:</strong> ${room.available ? 'Доступен' : 'Не доступен'}</p>
+                            <p><strong>Рейтинг:</strong> ${room.rating}/5</p>
+                        </div>
+                        <div class="room-features-list">
+                            ${room.features.slice(0, 4).map(feat => 
+                                `<span class="feature-badge">${feat}</span>`
+                            ).join('')}
+                            ${room.features.length > 4 ? 
+                                `<span class="feature-badge">+${room.features.length - 4}</span>` : ''
+                            }
+                        </div>
+                        <div class="room-stats">
+                            <p><strong>Статистика:</strong></p>
+                            <p>Бронирований: ${bookingsForRoom.length}</p>
+                            <p>Выручка: ${revenue.toLocaleString()} руб.</p>
+                            <p>Заполняемость: ${Math.round((bookingsForRoom.length / 30) * 100)}%</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        function loadUsersData() {
+            const tbody = document.getElementById('allUsers');
+            
+            tbody.innerHTML = '';
+            
+            adminData.users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.role === 'admin' ? 'Администратор' : 'Пользователь'}</td>
+                    <td><span class="status-badge ${user.isActive ? 'status-confirmed' : 'status-cancelled'}">
+                        ${user.isActive ? 'Активен' : 'Неактивен'}
+                    </span></td>
+                    <td>${user.createdAt}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editUser(${user.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="confirmDeleteUser(${user.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function loadReportsData() {
+            // Просто оставляем как есть
+        }
+        
+        function setupButtons() {
+            // Кнопка добавления номера
+            document.getElementById('addRoomBtn').addEventListener('click', function() {
+                addNewRoom();
+            });
+            
+            // Кнопка экспорта бронирований
+            document.getElementById('exportBookingsBtn').addEventListener('click', function() {
+                exportBookings();
+            });
+            
+            // Кнопка экспорта номеров
+            document.getElementById('exportRoomsBtn').addEventListener('click', function() {
+                exportRooms();
+            });
+            
+            // Кнопка экспорта пользователей
+            document.getElementById('exportUsersBtn').addEventListener('click', function() {
+                exportUsers();
+            });
+            
+            // Генерация демо данных
+            document.getElementById('generateDemoBtn').addEventListener('click', function() {
+                generateDemoData();
+            });
+            
+            // Экспорт всех данных
+            document.getElementById('exportAllBtn').addEventListener('click', function() {
+                exportAllData();
+            });
+            
+            // Очистка данных
+            document.getElementById('clearDataBtn').addEventListener('click', function() {
+                clearDemoData();
+            });
+            
+            // Поиск бронирований
+            document.getElementById('searchBookingsBtn').addEventListener('click', function() {
+                searchBookings();
+            });
+            
+            // Фильтр по статусу
+            document.getElementById('filterStatus').addEventListener('change', function() {
+                filterBookings();
+            });
+        }
+        
+        // Вспомогательные функции
+        function getStatusText(status) {
+            switch(status) {
+                case 'confirmed': return 'Подтверждено';
+                case 'pending': return 'Ожидание';
+                case 'cancelled': return 'Отменено';
+                case 'completed': return 'Завершено';
+                default: return status;
+            }
+        }
+        
+        function getStatusClass(status) {
+            switch(status) {
+                case 'confirmed': return 'status-confirmed';
+                case 'pending': return 'status-pending';
+                case 'cancelled': return 'status-cancelled';
+                case 'completed': return 'status-completed';
+                default: return '';
+            }
+        }
+        
+        function getPaymentText(payment) {
+            switch(payment) {
+                case 'card': return 'Карта';
+                case 'qr': return 'QR-код';
+                case 'cash': return 'Наличные';
+                default: return payment;
+            }
+        }
+        
+        function deleteBooking(id) {
+            if (confirm(`Отменить бронирование #${id}?`)) {
+                const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+                const updatedBookings = mainBookings.filter(b => b.id !== id);
+                localStorage.setItem('demoBookings', JSON.stringify(updatedBookings));
+                
+                showMessage('Бронирование отменено', 'success');
+                loadBookingsData();
+                updateStats();
+            }
+        }
+        
+        function editRoom(id) {
+            showMessage(`Редактирование номера ${id} (демо-функция)`, 'info');
+        }
+        
+        function confirmDeleteRoom(id) {
+            const room = adminData.rooms.find(r => r.id === id);
+            if (!room) return;
+            
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            const roomBookings = mainBookings.filter(b => b.roomId === id);
+            
+            if (roomBookings.length > 0) {
+                showMessage(`Нельзя удалить номер с активными бронированиями (${roomBookings.length})`, 'error');
+                return;
+            }
+            
+            if (confirm(`Удалить номер "${room.name.ru}"?`)) {
+                adminData.rooms = adminData.rooms.filter(r => r.id !== id);
+                saveData('rooms');
+                showMessage('Номер удален', 'success');
+                loadRoomsData();
+                updateStats();
+            }
+        }
+        
+        function addNewRoom() {
+            const newId = Math.max(...adminData.rooms.map(r => r.id), 0) + 1;
+            const newRoom = {
+                id: newId,
+                name: { ru: "Новый номер", en: "New Room" },
+                type: "standard",
+                price: 5000,
+                capacity: 2,
+                area: "25 м²",
+                available: true,
+                rating: 4.0,
+                features: ["Wi-Fi", "Кондиционер", "Телевизор"]
+            };
+            
+            adminData.rooms.push(newRoom);
+            saveData('rooms');
+            showMessage('Новый номер добавлен', 'success');
+            loadRoomsData();
+        }
+        
+        function editUser(id) {
+            showMessage(`Редактирование пользователя ${id} (демо-функция)`, 'info');
+        }
+        
+        function confirmDeleteUser(id) {
+            const user = adminData.users.find(u => u.id === id);
+            if (!user) return;
+            
+            if (user.role === 'admin') {
+                showMessage('Нельзя удалить администратора', 'error');
+                return;
+            }
+            
+            if (confirm(`Удалить пользователя "${user.fullName}"?`)) {
+                adminData.users = adminData.users.filter(u => u.id !== id);
+                saveData('users');
+                showMessage('Пользователь удален', 'success');
+                loadUsersData();
+                updateStats();
+            }
+        }
+        
+        function generateDemoData() {
+            // Генерируем демо-бронирования
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            const newBookings = [];
+            
+            const names = ["Иванов Иван", "Петрова Мария", "Сидоров Алексей", "Кузнецова Анна", "Смирнов Дмитрий"];
+            const emails = ["ivanov@mail.ru", "petrova@mail.ru", "sidorov@mail.ru", "kuznetsova@mail.ru", "smirnov@mail.ru"];
+            const statuses = ['confirmed', 'pending', 'completed'];
+            
+            for (let i = 0; i < 10; i++) {
+                const roomId = Math.floor(Math.random() * adminData.rooms.length) + 1;
+                const room = adminData.rooms.find(r => r.id === roomId);
+                const nights = Math.floor(Math.random() * 5) + 1;
+                
+                const booking = {
+                    id: Date.now() + i,
+                    roomId: roomId,
+                    guestName: names[i % names.length],
+                    guestEmail: emails[i % emails.length],
+                    guestPhone: `+7 (999) ${100 + i}-${20 + i}-${30 + i}`,
+                    checkin: `2024-03-${10 + i}`,
+                    checkout: `2024-03-${10 + i + nights}`,
+                    adults: Math.floor(Math.random() * 3) + 1,
+                    children: Math.random() > 0.7 ? Math.floor(Math.random() * 2) + 1 : 0,
+                    totalPrice: room.price * nights,
+                    status: statuses[i % statuses.length],
+                    paymentMethod: ['card', 'qr', 'cash'][i % 3],
+                    createdAt: new Date().toISOString()
+                };
+                
+                newBookings.push(booking);
+            }
+            
+            const allBookings = [...mainBookings, ...newBookings];
+            localStorage.setItem('demoBookings', JSON.stringify(allBookings));
+            
+            showMessage('Сгенерировано 10 демо-бронирований', 'success');
+            loadBookingsFromMainSite();
+            loadBookingsData();
+            updateStats();
+        }
+        
+        function exportBookings() {
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            if (mainBookings.length === 0) {
+                showMessage('Нет данных для экспорта', 'error');
+                return;
+            }
+            
+            const data = mainBookings.map(b => ({
+                'ID': `BK${b.id.toString().slice(-4)}`,
+                'Гость': b.guestName,
+                'Email': b.guestEmail,
+                'Телефон': b.guestPhone,
+                'Дата заезда': b.checkin,
+                'Дата выезда': b.checkout,
+                'Взрослые': b.adults,
+                'Дети': b.children || 0,
+                'Сумма': `${b.totalPrice} руб.`,
+                'Статус': getStatusText(b.status),
+                'Способ оплаты': getPaymentText(b.paymentMethod)
+            }));
+            
+            exportToExcel(data, `бронирования_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportRooms() {
+            const data = adminData.rooms.map(r => ({
+                'Название (RU)': r.name.ru,
+                'Название (EN)': r.name.en,
+                'Тип': r.type === 'penthouse' ? 'Пентхаус' : 
+                      r.type === 'luxe' ? 'Люкс' : 
+                      r.type === 'junior' ? 'Джуниор Сюит' : 'Стандарт',
+                'Цена': `${r.price} руб./ночь`,
+                'Площадь': r.area,
+                'Вместимость': `${r.capacity} чел.`,
+                'Статус': r.available ? 'Доступен' : 'Не доступен',
+                'Рейтинг': r.rating,
+                'Удобства': r.features.join(', ')
+            }));
+            
+            exportToExcel(data, `номера_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportUsers() {
+            const data = adminData.users.map(u => ({
+                'ID': u.id,
+                'ФИО': u.fullName,
+                'Email': u.email,
+                'Телефон': u.phone,
+                'Роль': u.role === 'admin' ? 'Администратор' : 'Пользователь',
+                'Статус': u.isActive ? 'Активен' : 'Неактивен',
+                'Дата регистрации': u.createdAt
+            }));
+            
+            exportToExcel(data, `пользователи_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportRecentBookings() {
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            const recent = mainBookings.slice(-10).reverse();
+            
+            if (recent.length === 0) {
+                showMessage('Нет данных для экспорта', 'error');
+                return;
+            }
+            
+            const data = recent.map(b => ({
+                'ID': `BK${b.id.toString().slice(-4)}`,
+                'Гость': b.guestName,
+                'Email': b.guestEmail,
+                'Даты': `${b.checkin} - ${b.checkout}`,
+                'Взрослые/Дети': `${b.adults} / ${b.children || 0}`,
+                'Сумма': `${b.totalPrice} руб.`,
+                'Статус': getStatusText(b.status)
+            }));
+            
+            exportToExcel(data, `последние_бронирования_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportRoomsStatus() {
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            const data = adminData.rooms.map(r => {
+                const bookingsForRoom = mainBookings.filter(b => b.roomId === r.id);
+                const revenue = bookingsForRoom.reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+                
+                return {
+                    'Номер': r.name.ru,
+                    'Тип': r.type === 'penthouse' ? 'Пентхаус' : 
+                          r.type === 'luxe' ? 'Люкс' : 
+                          r.type === 'junior' ? 'Джуниор Сюит' : 'Стандарт',
+                    'Статус': r.available ? 'Доступен' : 'Не доступен',
+                    'Цена': `${r.price} руб./ночь`,
+                    'Бронирований': bookingsForRoom.length,
+                    'Выручка': `${revenue.toLocaleString()} руб.`,
+                    'Заполняемость': `${Math.round((bookingsForRoom.length / 30) * 100)}%`
+                };
+            });
+            
+            exportToExcel(data, `статус_номеров_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportRevenueReport() {
+            const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь'];
+            const data = months.map((month, i) => ({
+                'Месяц': `${month} 2024`,
+                'Выручка': `${(Math.random() * 200000 + 50000).toFixed(0)} руб.`,
+                'Бронирования': Math.floor(Math.random() * 30) + 10
+            }));
+            
+            exportToExcel(data, `отчет_выручка_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportOccupancyReport() {
+            const data = adminData.rooms.map(r => ({
+                'Номер': r.name.ru,
+                'Тип': r.type === 'penthouse' ? 'Пентхаус' : 
+                      r.type === 'luxe' ? 'Люкс' : 
+                      r.type === 'junior' ? 'Джуниор Сюит' : 'Стандарт',
+                'Заполняемость': `${Math.floor(Math.random() * 100)}%`,
+                'Средняя цена': `${r.price} руб.`,
+                'Популярность': Math.floor(Math.random() * 5) + 1
+            }));
+            
+            exportToExcel(data, `отчет_заполняемость_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+        
+        function exportAllData() {
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            if (mainBookings.length === 0 && adminData.rooms.length === 0 && adminData.users.length === 0) {
+                showMessage('Нет данных для экспорта', 'error');
+                return;
+            }
+            
+            // Создаем несколько листов
+            const wb = XLSX.utils.book_new();
+            
+            // Лист с бронированиями
+            if (mainBookings.length > 0) {
+                const bookingsData = mainBookings.map(b => ({
+                    'ID': `BK${b.id.toString().slice(-4)}`,
+                    'Гость': b.guestName,
+                    'Email': b.guestEmail,
+                    'Телефон': b.guestPhone,
+                    'Дата заезда': b.checkin,
+                    'Дата выезда': b.checkout,
+                    'Взрослые': b.adults,
+                    'Дети': b.children || 0,
+                    'Сумма': `${b.totalPrice} руб.`,
+                    'Статус': getStatusText(b.status),
+                    'Оплата': getPaymentText(b.paymentMethod)
+                }));
+                const ws1 = XLSX.utils.json_to_sheet(bookingsData);
+                XLSX.utils.book_append_sheet(wb, ws1, "Бронирования");
+            }
+            
+            // Лист с номерами
+            const roomsData = adminData.rooms.map(r => ({
+                'Название': r.name.ru,
+                'Тип': r.type === 'penthouse' ? 'Пентхаус' : 
+                      r.type === 'luxe' ? 'Люкс' : 
+                      r.type === 'junior' ? 'Джуниор Сюит' : 'Стандарт',
+                'Цена': `${r.price} руб./ночь`,
+                'Площадь': r.area,
+                'Вместимость': `${r.capacity} чел.`,
+                'Статус': r.available ? 'Доступен' : 'Не доступен',
+                'Удобства': r.features.join(', ')
+            }));
+            const ws2 = XLSX.utils.json_to_sheet(roomsData);
+            XLSX.utils.book_append_sheet(wb, ws2, "Номера");
+            
+            // Лист с пользователями
+            const usersData = adminData.users.map(u => ({
+                'ФИО': u.fullName,
+                'Email': u.email,
+                'Телефон': u.phone,
+                'Роль': u.role === 'admin' ? 'Администратор' : 'Пользователь',
+                'Статус': u.isActive ? 'Активен' : 'Неактивен',
+                'Дата регистрации': u.createdAt
+            }));
+            const ws3 = XLSX.utils.json_to_sheet(usersData);
+            XLSX.utils.book_append_sheet(wb, ws3, "Пользователи");
+            
+            // Лист со статистикой
+            const statsData = [{
+                'Всего бронирований': adminData.stats.totalBookings,
+                'Общая выручка': `${adminData.stats.totalRevenue.toLocaleString()} руб.`,
+                'Заполняемость': `${adminData.stats.occupancyRate}%`,
+                'Пользователей': adminData.stats.totalUsers,
+                'Дата экспорта': new Date().toLocaleDateString()
+            }];
+            const ws4 = XLSX.utils.json_to_sheet(statsData);
+            XLSX.utils.book_append_sheet(wb, ws4, "Статистика");
+            
+            // Сохраняем файл
+            XLSX.writeFile(wb, `данные_отеля_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showMessage('Все данные экспортированы в Excel', 'success');
+        }
+        
+        function exportToExcel(data, fileName) {
+            try {
+                const ws = XLSX.utils.json_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Данные");
+                XLSX.writeFile(wb, fileName);
+                showMessage(`Данные экспортированы в ${fileName}`, 'success');
+            } catch (error) {
+                console.error('Ошибка экспорта:', error);
+                showMessage('Ошибка при экспорте данных', 'error');
+            }
+        }
+        
+        function searchBookings() {
+            const query = document.getElementById('searchBooking').value.toLowerCase();
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            if (!query) {
+                loadBookingsData();
+                return;
+            }
+            
+            const filtered = mainBookings.filter(b => 
+                b.guestName.toLowerCase().includes(query) ||
+                b.guestEmail.toLowerCase().includes(query) ||
+                b.id.toString().includes(query) ||
+                (b.guestPhone && b.guestPhone.includes(query))
+            );
+            
+            displayFilteredBookings(filtered);
+        }
+        
+        function filterBookings() {
+            const status = document.getElementById('filterStatus').value;
+            const mainBookings = JSON.parse(localStorage.getItem('demoBookings')) || [];
+            
+            if (status === 'all') {
+                loadBookingsData();
+                return;
+            }
+            
+            const filtered = mainBookings.filter(b => b.status === status);
+            displayFilteredBookings(filtered);
+        }
+        
+        function displayFilteredBookings(bookings) {
+            const tbody = document.getElementById('allBookings');
+            
+            if (bookings.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 40px; color: #666;">
+                            <i class="fas fa-search" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            Бронирования не найдены
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            bookings.forEach(booking => {
+                const room = adminData.rooms.find(r => r.id === booking.roomId) || { name: { ru: 'Неизвестно' } };
+                const statusText = getStatusText(booking.status);
+                const statusClass = getStatusClass(booking.status);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>BK${booking.id.toString().slice(-4)}</td>
+                    <td>${booking.guestName}</td>
+                    <td>${booking.guestEmail}<br>${booking.guestPhone || 'Не указан'}</td>
+                    <td>${room.name.ru}</td>
+                    <td>${booking.checkin} - ${booking.checkout}</td>
+                    <td>${booking.adults || 2} / ${booking.children || 0}</td>
+                    <td>${(booking.totalPrice || 0).toLocaleString()} руб.</td>
+                    <td>${getPaymentText(booking.paymentMethod)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteBooking(${booking.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function clearDemoData() {
+            if (confirm('Очистить все демо-данные? Это действие нельзя отменить.')) {
+                localStorage.removeItem('demoBookings');
+                localStorage.removeItem('adminBookings');
+                adminData.bookings = [];
+                adminData.users = adminData.users.filter(u => u.role === 'admin'); // Оставляем только админа
+                adminData.rooms = adminData.rooms.slice(0, 4); // Оставляем базовые номера
+                
+                saveData('bookings');
+                saveData('rooms');
+                saveData('users');
+                
+                showMessage('Все демо-данные очищены', 'success');
+                loadBookingsData();
+                loadRoomsData();
+                loadUsersData();
+                updateStats();
+            }
+        }
+        
+        function showMessage(text, type = 'info') {
+            const msg = document.getElementById('adminMessage');
+            msg.textContent = text;
+            msg.className = `admin-message ${type}`;
+            msg.style.display = 'flex';
+            
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 3000);
+        }
+        
+        function closeModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
